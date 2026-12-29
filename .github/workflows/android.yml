@@ -1,0 +1,128 @@
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, scenarios, screens, pdf]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - if: matrix.suite == 'logic'
+        run: dart analyze --fatal-warnings lib test integration_test
+      - run: flutter test test/${{ matrix.suite }}_test.dart
+
+  apk:
+    name: Compilation des APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Clé de signature (facultative)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/release.jks
+            printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+            echo "APK release signé avec votre clé." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Aucune clé fournie : APK release signé avec une clé de débogage temporaire." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - run: flutter build apk --debug
+      - name: Préparer les fichiers
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/petit-animateur-release.apk
+          cp build/app/outputs/flutter-apk/app-debug.apk dist/petit-animateur-debug.apk
+          (cd dist && sha256sum *.apk | tee SHA256SUMS.txt)
+          rm -f android/release.jks android/key.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petit-animateur-apk
+          path: dist/
+          if-no-files-found: error
+
+  emulateur:
+    name: Essai sur émulateur Android ${{ matrix.api }}
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: petit-animateur-apk
+          path: dist
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: flutter pub get
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            tool/smoke_release.sh dist/petit-animateur-release.apk essai
+            adb uninstall tn.sixieme.petit_animateur
+            flutter test integration_test/app_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-emulateur-${{ matrix.api }}
+          path: essai/
