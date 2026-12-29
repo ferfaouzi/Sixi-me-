@@ -40,7 +40,7 @@ class PdfDoc {
 
   /// 2.5 ≈ 180 points par pouce : net à l'impression, une seule page en mémoire à la fois.
   final double scale;
-  final _pdf = PdfDocument(deflate: _deflate);
+  final _pdf = PdfDocument();
   final _images = <String, ui.Image?>{};
   late ui.PictureRecorder _rec;
   late Canvas canvas;
@@ -49,10 +49,6 @@ class PdfDoc {
   bool _open = false;
 
   PdfDoc({this.landscape = false, this.footer = 'أنا المنشّط الصغير', this.margin = 36, this.scale = 2.5});
-
-  static List<int> _deflate(List<int> b) => _zlib(b);
-  static List<int> Function(List<int>) _zlib = (b) => b;
-  static void useCompression(List<int> Function(List<int>) f) => _zlib = f;
 
   double get width => landscape ? 842 : 595;
   double get height => landscape ? 595 : 842;

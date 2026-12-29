@@ -72,7 +72,7 @@ void main() {
 
     // Greffons Android : PDF, synthèse et état du micro ne doivent jamais planter.
     final pdf = await Documents.topicSheet((await repo.topic(1))!);
-    expect(pdf.length, greaterThan(50000));
+    expect(pdf.length, inInclusiveRange(50000, 4000000));
     debugPrint('PDF fiche : ${pdf.length} octets');
     debugPrint('Voix arabe disponible : ${await c.read(voiceProvider).arabicVoice()}');
     final backup = await repo.exportBackup();

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'app.dart';
-import 'core/pdf_doc.dart';
 import 'core/providers.dart';
 import 'data/library.dart';
 import 'data/repository.dart';
@@ -14,7 +12,6 @@ import 'database/app_database.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  PdfDoc.useCompression(zlib.encode);
   LicenseRegistry.addLicense(() async* {
     for (final f in ['Tajawal', 'Lalezar']) {
       yield LicenseEntryWithLineBreaks([f], await rootBundle.loadString('assets/fonts/OFL-$f.txt'));

@@ -13,16 +13,13 @@ import 'helpers.dart';
 /// Tous les documents imprimables, produits avec le vrai moteur de rendu.
 /// PDFS=dossier les enregistre pour relecture.
 void main() {
-  setUpAll(() async {
-    await loadFonts();
-    PdfDoc.useCompression(zlib.encode);
-  });
+  setUpAll(loadFonts);
 
   void check(String name, String file, Future<Uint8List> Function() build) => testWidgets(name, (t) async {
         final b = (await t.runAsync(build))!;
         expect(ascii.decode(b.sublist(0, 5)), '%PDF-');
         expect(latin1.decode(b.sublist(b.length - 32)), contains('%%EOF'));
-        expect(b.length, greaterThan(8000));
+        expect(b.length, inInclusiveRange(8000, 4000000));
         final out = Platform.environment['PDFS'];
         if (out != null) {
           File('$out/$file.pdf')
