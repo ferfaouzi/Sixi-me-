@@ -223,15 +223,18 @@ class SessionCtl extends Notifier<LiveSession?> {
     final id = s.id == null
         ? -s.talks.length - 1
         : await ref.read(repoProvider).addIntervention(s.id!, studentId, card, at);
-    state = state!.copy(talks: [...state!.talks, Talk(id, studentId, card, at)]);
+    // La séance a pu être fermée pendant l'écriture.
+    final now = state;
+    if (now == null || now.id != s.id) return;
+    state = now.copy(talks: [...now.talks, Talk(id, studentId, card, at)]);
   }
 
   Future<void> undoTalk() async {
     final s = state;
     if (s == null || s.talks.isEmpty) return;
     final last = s.talks.last;
-    if (s.id != null) await ref.read(repoProvider).deleteIntervention(last.id);
     state = s.copy(talks: s.talks.sublist(0, s.talks.length - 1));
+    if (s.id != null) await ref.read(repoProvider).deleteIntervention(last.id);
   }
 
   /// Termine et enregistre. Renvoie l'identifiant pour l'évaluation d'après séance.

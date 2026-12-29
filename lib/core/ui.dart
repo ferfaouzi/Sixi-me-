@@ -92,11 +92,10 @@ class Panel extends StatelessWidget {
             if (title != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Row(children: [
-                  Expanded(
-                      child: Text(title!,
-                          style: TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary))),
+                child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(title!,
+                      style: TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
                   ?trailing,
                 ]),
               ),

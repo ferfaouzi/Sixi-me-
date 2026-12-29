@@ -225,6 +225,7 @@ class _PreparePageState extends ConsumerState<PreparePage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (_classes.isNotEmpty)
                     DropdownButtonFormField<int>(
+                        isExpanded: true,
                         initialValue: _class?.id,
                         decoration: InputDecoration(labelText: t('القسم', 'Classe')),
                         items: [for (final c in _classes) DropdownMenuItem(value: c.id, child: Text(c.name))],
@@ -236,6 +237,7 @@ class _PreparePageState extends ConsumerState<PreparePage> {
                   if (_students.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
+                        isExpanded: true,
                         key: ValueKey('anim${_animator?.id}'),
                         initialValue: _animator?.id,
                         decoration: InputDecoration(

@@ -86,6 +86,7 @@ class _CertificatePageState extends ConsumerState<CertificatePage> {
       body: Body(max: 800, children: [
         if (classes.isNotEmpty)
           DropdownButtonFormField<int>(
+              isExpanded: true,
               initialValue: cid,
               items: [for (final c in classes) DropdownMenuItem(value: c.id, child: Text(c.name))],
               onChanged: (v) => setState(() {

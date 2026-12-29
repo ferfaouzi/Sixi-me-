@@ -55,7 +55,7 @@ class _AnimatorPageState extends ConsumerState<AnimatorPage> {
         StepsBar(e),
         StepClock(e, size: wide ? 170 : 130),
         const SizedBox(height: 6),
-        Text(timerStatus(e), textAlign: TextAlign.center),
+        Text(timerStatus(e, arabic: true), textAlign: TextAlign.center),
         const SizedBox(height: 10),
         const TimerControls(full: false),
       ])),

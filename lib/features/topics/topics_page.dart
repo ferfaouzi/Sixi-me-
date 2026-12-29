@@ -97,6 +97,7 @@ class _TopicsPageState extends ConsumerState<TopicsPage> {
                     ]),
                   ),
                 ),
+                const SizedBox(width: 10),
                 Text('${list.length}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
               ]),
             ),
@@ -113,7 +114,7 @@ class _TopicsPageState extends ConsumerState<TopicsPage> {
                             crossAxisCount: n,
                             mainAxisSpacing: 10,
                             crossAxisSpacing: 10,
-                            mainAxisExtent: 78 + 22 * MediaQuery.textScalerOf(context).scale(1)),
+                            mainAxisExtent: 64 + 44 * MediaQuery.textScalerOf(context).scale(1)),
                         itemCount: list.length,
                         itemBuilder: (c, i) {
                           final x = list[i];
@@ -341,6 +342,7 @@ class _TopicEditorState extends ConsumerState<TopicEditor> {
           Ar(child: TextField(controller: _title, decoration: InputDecoration(labelText: t('العنوان *', 'Titre *')))),
           Wrap(spacing: 16, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             DropdownButton<String>(
+                isExpanded: true,
                 value: _cat,
                 items: [for (final c in topicCategories) DropdownMenuItem(value: c.id, child: Text(t(c.ar, c.fr)))],
                 onChanged: (v) => setState(() => _cat = v!)),

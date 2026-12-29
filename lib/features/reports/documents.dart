@@ -124,28 +124,28 @@ class Documents {
     String v(String k) => (script[k] is String && (script[k] as String).trim().isNotEmpty) ? script[k] as String : t.s(k);
     if (level == 1) {
       await d.heading('الترحيب');
-      await d.text(v('open'), size: 14);
+      await d.text(v('open'), size: 12.5);
     }
     if (level <= 2) {
       await d.heading('السؤال الرئيسي');
       await d.text(v('q'), size: 15, weight: FontWeight.w700);
       await d.heading(level == 1 ? 'أسئلتي' : 'أسئلة تساعدني');
-      await d.bullets(v('sub').split('\n').take(level == 1 ? 10 : 3), size: 13.5);
+      await d.bullets(v('sub').split('\n').take(level == 1 ? 10 : 3), size: 12);
       await d.heading('كلمات مفتاحية');
-      await d.text(t.keywords.join('  •  '), size: 14);
+      await d.text(t.keywords.join('  •  '), size: 12.5);
     }
     if (level == 1) {
       await d.heading('عبارات لإدارة النقاش');
-      await d.bullets(manageLines, size: 13.5);
+      await d.bullets(manageLines, size: 12);
       await d.heading('الخاتمة');
-      await d.text(v('end'), size: 14);
+      await d.text(v('end'), size: 12.5);
     }
     if (level == 3) {
       await d.heading('الهدف');
-      await d.text(t.s('comm'), size: 14);
+      await d.text(t.s('comm'), size: 12.5);
     }
     await d.heading('مهمّتي');
-    await d.text(t.s('anim'), size: 13);
+    await d.text(t.s('anim'), size: 12.5);
   }
 
   static const manageLines = [

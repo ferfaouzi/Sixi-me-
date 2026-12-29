@@ -53,7 +53,9 @@ class SessionPage extends ConsumerWidget {
         TextButton.icon(
             onPressed: () => _finish(context, ref),
             icon: const Icon(Icons.flag_outlined),
-            label: Text(t('إنهاء وتقييم', 'Terminer et évaluer'))),
+            label: Text(MediaQuery.sizeOf(context).width < 600
+                ? t('إنهاء', 'Finir')
+                : t('إنهاء وتقييم', 'Terminer et évaluer'))),
         PopupMenuButton<String>(
           onSelected: (v) async {
             if (await confirm(context, t('إلغاء الحصّة؟', 'Annuler la séance ?'),
@@ -151,7 +153,9 @@ class SessionPage extends ConsumerWidget {
               "${s.silent.length} élèves n'ont pas parlé. Suggestion : une question facile à ${pick.name}, réponse courte ou par carte.")));
     }
     final extra = s.topic.l('think');
-    if (s.engine.state == RunState.finished && s.engine.totalSpent < lessonTotalSeconds - 60 && extra.isNotEmpty) {
+    // Conclusion atteinte (ou terminée) avec plus d'une minute d'avance.
+    final e = s.engine, left = e.state == RunState.finished ? 0 : max(0, e.stepRemaining);
+    if (e.index == e.stepCount - 1 && e.totalSpent + left < lessonTotalSeconds - 60 && extra.isNotEmpty) {
       out.add(hint('stopwatch', '${t('انتهينا قبل الوقت. سؤال إضافي', 'Terminé en avance. Question bonus')}: ${extra.first}',
           action: TextButton(
               onPressed: () => ref.read(sessionProvider.notifier).goTo(3), child: Text(t('عودة للحوار', 'Revenir au débat')))));

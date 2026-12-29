@@ -12,7 +12,7 @@ const lessonSteps = [
   StepDef('welcome', 'الاستعداد والترحيب', 'Accueil', 'المنشّط يرحّب بزملائه', 'waving-hand', 60),
   StepDef('present', 'تقديم الموضوع', 'Présentation du sujet', 'يعرّف بالموضوع ويقدّم وضعية', 'open-book', 120),
   StepDef('question', 'طرح السؤال الرئيسي', 'Question principale', 'يفتح باب النقاش', 'red-question-mark', 60),
-  StepDef('debate', 'الحوار والمشاركة', 'Dialogue et participation', 'يستمع، يسأل وينظّم التدخّلات', 'busts-in-silhouette', 360),
+  StepDef('debate', 'الحوار والمشاركة', 'Dialogue et participation', 'يستمع، يسأل وينظّم التدخّلات', 'speech-balloon', 360),
   StepDef('solutions', 'مناقشة الآراء والحلول', 'Avis et solutions', 'مقارنة الأفكار واقتراح الحلول', 'light-bulb', 180),
   StepDef('conclusion', 'الاستنتاج والخاتمة', 'Conclusion', 'تلخيص أهمّ الأفكار وتقييم سريع', 'bullseye', 120),
 ];
@@ -173,10 +173,6 @@ class SessionEngine {
     planned[index] = v < stepSpent ? stepSpent : v;
     _enter(index);
   }
-
-  /// true si l'élève a terminé l'étape bien avant l'heure (il reste > 30 %).
-  bool get finishingEarly =>
-      state != RunState.ready && planned[index] > 0 && stepRemaining > planned[index] * .3;
 
   String toJson() => jsonEncode({
         'planned': planned,

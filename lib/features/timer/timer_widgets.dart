@@ -38,6 +38,7 @@ class StepClock extends StatelessWidget {
           Directionality(
               textDirection: TextDirection.ltr,
               child: Text(text,
+                  textScaler: TextScaler.noScaling,
                   style: TextStyle(
                       fontSize: size * .25,
                       fontWeight: FontWeight.w800,
@@ -97,6 +98,8 @@ class TimerControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(sessionProvider);
     if (s == null) return const SizedBox();
+    // Commandes réduites = écrans des élèves, toujours en arabe.
+    String l(String ar, String fr) => full ? t(ar, fr) : ar;
     final e = s.engine, ctl = ref.read(sessionProvider.notifier);
     final running = e.state == RunState.running, done = e.state == RunState.finished;
     return Wrap(
@@ -106,26 +109,26 @@ class TimerControls extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         IconButton.filledTonal(
-            tooltip: t('المرحلة السابقة', 'Étape précédente'),
+            tooltip: l('المرحلة السابقة', 'Étape précédente'),
             onPressed: ctl.previous,
             icon: const Icon(Icons.skip_previous_rounded)),
         FilledButton.icon(
             onPressed: done ? null : ctl.toggle,
             icon: Icon(running ? Icons.pause_rounded : Icons.play_arrow_rounded),
             label: Text(running
-                ? t('إيقاف مؤقّت', 'Pause')
+                ? l('إيقاف مؤقّت', 'Pause')
                 : e.state == RunState.ready
-                    ? t('ابدأ', 'Démarrer')
-                    : t('واصل', 'Reprendre'))),
+                    ? l('ابدأ', 'Démarrer')
+                    : l('واصل', 'Reprendre'))),
         IconButton.filledTonal(
-            tooltip: t('المرحلة التالية', 'Étape suivante'),
+            tooltip: l('المرحلة التالية', 'Étape suivante'),
             onPressed: done ? null : ctl.next,
             icon: const Icon(Icons.skip_next_rounded)),
         if (full) ...[
-          OutlinedButton(onPressed: done ? null : () => ctl.adjust(-30), child: Text(t('−30 ث', '−30 s'))),
-          OutlinedButton(onPressed: done ? null : () => ctl.adjust(30), child: Text(t('+30 ث', '+30 s'))),
+          OutlinedButton(onPressed: done ? null : () => ctl.adjust(-30), child: Text(l('−30 ث', '−30 s'))),
+          OutlinedButton(onPressed: done ? null : () => ctl.adjust(30), child: Text(l('+30 ث', '+30 s'))),
           FilterChip(
-              label: Text(t('انتقال آلي', 'Passage automatique')), selected: e.autoAdvance, onSelected: ctl.setAuto),
+              label: Text(l('انتقال آلي', 'Passage automatique')), selected: e.autoAdvance, onSelected: ctl.setAuto),
         ],
       ],
     );
@@ -133,12 +136,13 @@ class TimerControls extends ConsumerWidget {
 }
 
 /// Phrase d'état : temps total, retard éventuel.
-String timerStatus(SessionEngine e) {
-  if (e.state == RunState.finished) return t('انتهت الحصّة', 'Séance terminée');
-  final total = '${t('المتبقّي من الحصّة', 'Reste de la séance')}: ${mmss(e.totalRemaining)}';
-  if (e.state == RunState.paused) return '${t('متوقّف مؤقّتًا', 'En pause')} • $total';
+String timerStatus(SessionEngine e, {bool arabic = false}) {
+  String l(String ar, String fr) => arabic ? ar : t(ar, fr);
+  if (e.state == RunState.finished) return l('انتهت الحصّة', 'Séance terminée');
+  final total = '${l('المتبقّي من الحصّة', 'Reste de la séance')}: ${mmss(e.totalRemaining)}';
+  if (e.state == RunState.paused) return '${l('متوقّف مؤقّتًا', 'En pause')} • $total';
   if (e.state != RunState.ready && e.stepRemaining <= 0) {
-    return '${t('انتهى وقت المرحلة، انتقلي متى شئت', "Temps de l'étape écoulé, passez quand vous voulez")} • $total';
+    return '${l('انتهى وقت المرحلة، انتقلي متى شئت', "Temps de l'étape écoulé, passez quand vous voulez")} • $total';
   }
   return total;
 }

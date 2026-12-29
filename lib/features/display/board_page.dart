@@ -102,7 +102,8 @@ class _BoardPageState extends ConsumerState<BoardPage> {
                       onTap: () => setState(() => _controls = !_controls),
                       child: SafeArea(
                           child: Padding(
-                              padding: EdgeInsets.all(widget.mode == BoardMode.tv ? 36 : 14), child: _content(context, s)))),
+                              padding: EdgeInsets.all(widget.mode == BoardMode.tv ? 36 : 14), child: Builder(
+                                  builder: (c) => MediaQuery.withNoTextScaling(child: _content(c, s)))))),
             ),
           ),
         ),

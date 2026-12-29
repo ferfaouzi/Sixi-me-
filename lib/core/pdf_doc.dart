@@ -17,6 +17,17 @@ Future<ui.Image?> loadAssetImage(String path) async {
 
 String art(String name) => 'assets/images/art/$name.png';
 
+/// Flutter fournit 4 octets par pixel ; une image PDF sans transparence en attend 3.
+Uint8List rgbaToRgb(Uint8List rgba) {
+  final out = Uint8List(rgba.length ~/ 4 * 3);
+  for (var i = 0, o = 0; i < rgba.length; i += 4) {
+    out[o++] = rgba[i];
+    out[o++] = rgba[i + 1];
+    out[o++] = rgba[i + 2];
+  }
+  return out;
+}
+
 /// Générateur PDF A4 pour l'arabe.
 ///
 /// Les pages sont dessinées par le moteur de texte de Flutter (liaisons, tachkil et sens de
@@ -72,7 +83,7 @@ class PdfDoc {
     pic.dispose();
     img.dispose();
     final page = PdfPage(_pdf, pageFormat: PdfPageFormat(width, height));
-    final pi = PdfImage(_pdf, image: data!.buffer.asUint8List(), width: w, height: h, alpha: false);
+    final pi = PdfImage(_pdf, image: rgbaToRgb(data!.buffer.asUint8List()), width: w, height: h, alpha: false);
     page.getGraphics().drawImage(pi, 0, 0, width, height);
   }
 
