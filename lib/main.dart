@@ -26,7 +26,8 @@ Future<void> main() async {
       overrides: [repoProvider.overrideWithValue(repo), settingsProvider.overrideWith(() => SettingsCtl(settings))],
       child: const PetitAnimateurApp(),
     ));
-  } catch (e) {
+  } catch (e, st) {
+    FlutterError.dumpErrorToConsole(FlutterErrorDetails(exception: e, stack: st), forceReport: true);
     // Jamais d'écran noir : on explique, sans effacer les données.
     runApp(MaterialApp(
         home: Directionality(

@@ -47,11 +47,11 @@ class Repository {
       final b = tx.batch();
       for (final t in topics) {
         final row = _topicRow(t);
-        b.rawInsert(
-            'INSERT INTO topics(id,title,category_id,difficulty,custom,search,payload) VALUES(?,?,?,?,?,?,?) '
-            'ON CONFLICT(id) DO UPDATE SET title=excluded.title, category_id=excluded.category_id, '
-            'difficulty=excluded.difficulty, search=excluded.search, payload=excluded.payload',
-            [row['id'], row['title'], row['category_id'], row['difficulty'], 0, row['search'], row['payload']]);
+        // Pas de « ON CONFLICT … DO UPDATE » : inconnu du SQLite d'Android 10 et antérieurs.
+        // Pas de « OR REPLACE » non plus : il effacerait en cascade les séances du sujet.
+        b.insert('topics', {...row, 'id': t.id, 'custom': 0}, conflictAlgorithm: ConflictAlgorithm.ignore);
+        b.update('topics', {for (final k in ['title', 'category_id', 'difficulty', 'search', 'payload']) k: row[k]},
+            where: 'id=?', whereArgs: [t.id]);
         _vocab(b, t);
       }
       b.insert('settings', {'key': 'library_version', 'value': version},

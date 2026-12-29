@@ -310,6 +310,23 @@ void main() {
       expect(jsonDecode(await repo.exportBackup())['data'], before);
     });
 
+    test('mise à jour des fiches : les séances déjà faites restent', () async {
+      final (c, s) = await seed();
+      final id = await repo.createSession(classId: c, topicId: 7, animatorId: s[0].id, level: 1, engine: SessionEngine().toJson(), script: {});
+      await repo.finishSession(id, SessionEngine());
+      await repo.syncLibrary(library, 'version suivante');
+      expect(await repo.sessionLog(), hasLength(1));
+      expect(await repo.topics(), hasLength(155));
+    });
+
+    test('SQL limité à ce que connaît Android 7 (SQLite 3.9)', () {
+      final code = ['lib/data/repository.dart', 'lib/database/app_database.dart'].map((f) => File(f).readAsStringSync()).join();
+      final sql = code.split('\n').where((l) => !l.trim().startsWith('//')).join('\n');
+      for (final w in [r'ON CONFLICT', r'\bOVER\s*\(', r'\bRETURNING\b', r'NULLS (LAST|FIRST)', r'\bFILTER\s*\(', r'\bIIF\(', r'json_', r'RENAME COLUMN', r'DROP COLUMN']) {
+        expect(RegExp(w).hasMatch(sql), isFalse, reason: w);
+      }
+    });
+
     test('tout effacer', () async {
       await seed();
       await PinService(repo).setPin('1234');

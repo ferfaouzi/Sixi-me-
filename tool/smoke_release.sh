@@ -24,7 +24,7 @@ adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/.MainActivity; sleep 6; alive "redémarrage"; shot 3_redemarrage
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell am start -n $PKG/.MainActivity; sleep 3; alive "retour au premier plan"
-if adb logcat -d | grep -E "Process: $PKG|E/flutter|E flutter|ANR in $PKG"; then echo "ÉCHEC : erreurs dans le journal"; exit 1; fi
+if adb logcat -d | grep -E "Process: $PKG|E/flutter|E flutter|ANR in $PKG|DatabaseException|EXCEPTION CAUGHT"; then echo "ÉCHEC : erreurs dans le journal"; exit 1; fi
 adb shell dumpsys package $PKG | grep -E "android.permission|versionName|minSdk" | tee "$OUT/permissions.txt"
 if grep -q "android.permission.INTERNET" "$OUT/permissions.txt"; then echo "ÉCHEC : permission Internet présente"; exit 1; fi
 echo "TOUT EST OK"
